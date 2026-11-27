@@ -96,6 +96,7 @@ impl MsKeyBuilder for script::Builder {
         }
     }
 
+    #[inline(never)]
     fn push_ms_key_hash<Pk, Ctx>(self, key: &Pk) -> Self
     where
         Pk: ToPublicKey,
