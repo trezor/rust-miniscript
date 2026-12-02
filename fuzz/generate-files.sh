@@ -29,6 +29,9 @@ miniscript = { path = "..", features = [ "compiler" ], version = "13.0" }
 old_miniscript = { package = "miniscript", features = [ "compiler" ], version = "12.3" }
 
 regex = "1.0"
+
+[dev-dependencies]
+hex = { package = "hex-conservative", default-features = false, features = ["alloc"], version = "1.0.0" }
 EOF
 
 for targetFile in $(listTargetFiles); do

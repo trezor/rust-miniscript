@@ -12,26 +12,32 @@ edition = "2021"
 rust-version = "1.63.0"
 
 [features]
-default = ["std"]
+default = ["std", "secp256k1"]
 std = ["bitcoin/std", "bitcoin/secp-recovery", "bech32/std"]
-compiler = []
+secp256k1 = ["bitcoin/secp256k1"]
+compiler = ["secp256k1"]
 trace = []
 
 serde = ["dep:serde", "bitcoin/serde"]
-rand = ["bitcoin/rand"]
-base64 = ["bitcoin/base64"]
+rand = ["secp256k1", "bitcoin/rand"]
+base64 = ["secp256k1", "bitcoin/base64"]
 
 [dependencies]
 bech32 = { version = "0.11.0", default-features = false, features = ["alloc"] }
-bitcoin = { version = "0.32.6", default-features = false }
-hex = { package = "hex-conservative", default-features = false, features = ["alloc"], version = "1.0.0" }
+# Patched to exclude `secp256k1`-related functionality (in this file and in "Cargo-{minimal,recent}.lock")
+bitcoin = { git = "https://github.com/trezor/rust-bitcoin", rev = "294fa7d71470efef5d4dec28d78b22d4a136f329", default-features = false }
 
 serde = { version = "1.0.103", optional = true }
 
 [dev-dependencies]
 serde_test = "1.0.147"
-bitcoin = { version = "0.32.0", features = ["base64"] }
+bitcoin = { git = "https://github.com/trezor/rust-bitcoin", rev = "294fa7d71470efef5d4dec28d78b22d4a136f329", features = ["base64"] }
 secp256k1 = {version = "0.29.0", features = ["rand-std"]}
+hex = { package = "hex-conservative", default-features = false, features = ["alloc"], version = "1.0.0" }
+
+[[test]]
+name = "bip-174"  # `tests/bip-174.rs` needs secp256k1
+required-features = ["secp256k1"]
 
 [[example]]
 name = "htlc"
@@ -39,19 +45,19 @@ required-features = ["std", "compiler"]
 
 [[example]]
 name = "parse"
-required-features = ["std"]
+required-features = ["std", "secp256k1"]
 
 [[example]]
 name = "sign_multisig"
-required-features = ["std"]
+required-features = ["std", "secp256k1"]
 
 [[example]]
 name = "verify_tx"
-required-features = ["std"]
+required-features = ["std", "secp256k1"]
 
 [[example]]
 name = "xpub_descriptors"
-required-features = ["std"]
+required-features = ["std", "secp256k1"]
 
 [[example]]
 name = "taproot"
@@ -73,3 +79,7 @@ required-features = ["compiler"]
 [workspace]
 members = ["fuzz"]
 exclude = ["embedded", "bitcoind-tests"]
+
+# Make `old_miniscript` (used by the fuzz crate) use the same `bitcoin` crate as this crate.
+[patch.crates-io]
+bitcoin = { git = "https://github.com/trezor/rust-bitcoin", rev = "294fa7d71470efef5d4dec28d78b22d4a136f329" }

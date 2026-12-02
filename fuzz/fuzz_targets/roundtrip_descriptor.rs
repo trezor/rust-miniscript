@@ -25,8 +25,6 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use miniscript::hex;
-
     #[test]
     fn duplicate_crash() {
         let v = hex::decode_to_vec("abcd").unwrap();

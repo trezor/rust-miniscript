@@ -32,3 +32,7 @@ secp256k1 = {version = "0.29.0", features = ["rand-std"]}
 "0_19_1" = ["bitcoind/0_19_1"]
 "0_18_1" = ["bitcoind/0_18_1"]
 "0_17_1" = ["bitcoind/0_17_1"]
+
+[patch.crates-io]
+# `corepc-node` above depends on crates.io `bitcoin` - make it use the same fork as `miniscript`.
+bitcoin = { git = "https://github.com/trezor/rust-bitcoin", rev = "294fa7d71470efef5d4dec28d78b22d4a136f329" }
