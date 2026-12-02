@@ -9,21 +9,32 @@
 
 use core::fmt;
 
+#[cfg(feature = "secp256k1")]
 use bitcoin::script::{self, PushBytes};
-use bitcoin::{Address, Network, ScriptBuf, Weight};
+use bitcoin::Weight;
+#[cfg(feature = "secp256k1")]
+use bitcoin::{Address, Network, ScriptBuf};
 
-use crate::descriptor::{write_descriptor, DefiniteDescriptorKey};
+use crate::descriptor::write_descriptor;
+#[cfg(feature = "secp256k1")]
+use crate::descriptor::DefiniteDescriptorKey;
 use crate::expression::{self, FromTree};
 use crate::miniscript::context::{ScriptContext, ScriptContextError};
+#[cfg(feature = "secp256k1")]
 use crate::miniscript::satisfy::{Placeholder, Satisfaction, Witness};
+#[cfg(feature = "secp256k1")]
 use crate::plan::AssetProvider;
 use crate::policy::{semantic, Liftable};
+#[cfg(feature = "secp256k1")]
 use crate::prelude::*;
-use crate::util::{varint_len, witness_to_scriptsig};
+use crate::util::varint_len;
+#[cfg(feature = "secp256k1")]
+use crate::util::witness_to_scriptsig;
 use crate::{
-    BareCtx, Error, ForEachKey, FromStrKey, Miniscript, MiniscriptKey, Satisfier, ToPublicKey,
-    TranslateErr, Translator,
+    BareCtx, Error, ForEachKey, FromStrKey, Miniscript, MiniscriptKey, TranslateErr, Translator,
 };
+#[cfg(feature = "secp256k1")]
+use crate::{Satisfier, ToPublicKey};
 
 /// Create a Bare Descriptor. That is descriptor that is
 /// not wrapped in sh or wsh. This covers the Pk descriptor
@@ -101,6 +112,7 @@ impl<Pk: MiniscriptKey> Bare<Pk> {
     }
 }
 
+#[cfg(feature = "secp256k1")]
 impl<Pk: MiniscriptKey + ToPublicKey> Bare<Pk> {
     /// Obtains the corresponding script pubkey for this descriptor.
     pub fn script_pubkey(&self) -> ScriptBuf { self.ms.encode() }
@@ -138,6 +150,7 @@ impl<Pk: MiniscriptKey + ToPublicKey> Bare<Pk> {
     }
 }
 
+#[cfg(feature = "secp256k1")]
 impl Bare<DefiniteDescriptorKey> {
     /// Returns a plan if the provided assets are sufficient to produce a non-malleable satisfaction
     pub fn plan_satisfaction<P>(
@@ -265,6 +278,7 @@ impl<Pk: MiniscriptKey> Pkh<Pk> {
     }
 }
 
+#[cfg(feature = "secp256k1")]
 impl<Pk: MiniscriptKey + ToPublicKey> Pkh<Pk> {
     /// Obtains the corresponding script pubkey for this descriptor.
     pub fn script_pubkey(&self) -> ScriptBuf {
@@ -318,6 +332,7 @@ impl<Pk: MiniscriptKey + ToPublicKey> Pkh<Pk> {
     }
 }
 
+#[cfg(feature = "secp256k1")]
 impl Pkh<DefiniteDescriptorKey> {
     /// Returns a plan if the provided assets are sufficient to produce a non-malleable satisfaction
     pub fn plan_satisfaction<P>(
