@@ -9,6 +9,7 @@ use core::fmt;
 #[cfg(feature = "std")]
 use std::error;
 
+use crate::prelude::*;
 use crate::{Miniscript, MiniscriptKey, ScriptContext, Terminal};
 
 /// Params for parsing miniscripts that either non-sane or non-specified(experimental) in the spec.
@@ -198,11 +199,10 @@ impl<Pk: MiniscriptKey, Ctx: ScriptContext> Miniscript<Pk, Ctx> {
 
     /// Whether the miniscript has repeated Pk or Pkh
     pub fn has_repeated_keys(&self) -> bool {
-        // Simple way to check whether all of these are correct is
-        // to have an iterator
-        // NOTE: O(n^2) complexity, since n is small - optimizing heap and flash usage
-        self.iter_pk()
-            .any(|i| self.iter_pk().filter(|j| i == *j).count() > 1)
+        let pks: Vec<Pk> = self.iter_pk().collect();
+        let mut pk_refs: Vec<&Pk> = pks.iter().collect();
+        pk_refs.sort_unstable();
+        pk_refs.windows(2).any(|w| w[0] == w[1])
     }
 
     /// Whether the given miniscript contains a raw pkh fragment
